@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
     <!-- Custom PreHead code is injected here -->
     
@@ -7,7 +7,7 @@
     <head>
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name ="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta charset="utf-8"/>
 
@@ -22,22 +22,31 @@
 
         <!-- Set the background colour of the document -->
         <style>
-            body {
-                background: #0;
+            html, body {
+                background: #000000;
                 color: #cccccc;
-                margin: 0px;
-                padding: 0px;
-                border: 0px;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                width: 100%;
+                height: 100vh;
+                height: 100dvh;
+                overflow: hidden;
+                display: flex;
+                justify-content: center;
+                align-items: center;
             }
 
             canvas {
+                display: block;
                 image-rendering: optimizeSpeed;
+                image-rendering: crisp-edges;
                 -webkit-interpolation-mode: nearest-neighbor;
                 -ms-touch-action: none;
                 touch-action: none;
-                margin: 0px;
-                padding: 0px;
-                border: 0px;
+                margin: 0;
+                padding: 0;
+                border: 0;
             }
             :-webkit-full-screen #canvas {
                 width: 100%;
@@ -50,9 +59,14 @@
             
             /* Custom Runner Styles */
             div.gm4html5_div_class {
-                margin: 0px;
-                padding: 0px;
-                border: 0px;
+                margin: 0;
+                padding: 0;
+                border: 0;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 100%;
+                height: 100%;
             }
             div.gm4html5_login {
                 padding: 20px;
@@ -102,7 +116,7 @@
             
 
             <!-- Create the canvas element the game draws to -->
-            <canvas id="canvas" width="540" height="960" >
+            <canvas id="canvas" width="540" height="960">
                 
                 <p>Your browser doesn't support HTML5 canvas.</p>
             </canvas>
@@ -117,7 +131,41 @@
         <!-- Builtin injector for injecting runner path -->
         
 
-        <script>window.onload = GameMaker_Init;</script>
+        <script>
+            (function () {
+                const GAME_WIDTH = 540;
+                const GAME_HEIGHT = 960;
+
+                function fitCanvasToScreen() {
+                    const canvas = document.getElementById("canvas");
+                    if (!canvas) return;
+
+                    const availWidth = window.innerWidth;
+                    const availHeight = window.innerHeight;
+
+                    const scale = Math.min(availWidth / GAME_WIDTH, availHeight / GAME_HEIGHT);
+                    const targetWidth = Math.floor(GAME_WIDTH * scale);
+                    const targetHeight = Math.floor(GAME_HEIGHT * scale);
+
+                    canvas.style.width = targetWidth + "px";
+                    canvas.style.height = targetHeight + "px";
+                }
+
+                window.addEventListener("resize", fitCanvasToScreen);
+                window.addEventListener("orientationchange", fitCanvasToScreen);
+                document.addEventListener("DOMContentLoaded", fitCanvasToScreen);
+
+                const originalOnload = window.onload;
+                window.onload = function () {
+                    fitCanvasToScreen();
+                    if (typeof originalOnload === "function") {
+                        originalOnload();
+                    } else if (typeof GameMaker_Init === "function") {
+                        GameMaker_Init();
+                    }
+                };
+            })();
+        </script>
 
         <!-- Builtin injector for injecting google analytics code -->
         
